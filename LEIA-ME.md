@@ -1,6 +1,6 @@
 # Sukula Web — Painel do Administrador e Portal da Lavandaria
 
-Site feito em **React** a partir do ficheiro Figma `SukulaWebAdmin.fig`.
+Site feito em **React + TypeScript** a partir do ficheiro Figma `SukulaWebAdmin.fig`.
 Tem dois painéis:
 
 | Painel | Endereço de entrada | Telas do Figma |
@@ -50,18 +50,18 @@ classes em C#, está em **`docs/API-CSharp.md`**.
 ```
 sukula-web/
 ├── .env                      ← endereço da API e modo de dados fictícios
-├── public/imagens/           ← TODAS as imagens do Figma (logótipos, fotos)
+├── public/imagens/           ← imagens usadas pelos dados fictícios e barra lateral
+├── src/assets/imagens/       ← imagens do login (importadas no código)
 └── src/
-    ├── App.jsx               ← lista de páginas e endereços (rotas)
-    ├── configuracao.js       ← lê o .env (não precisa de mexer)
-    ├── utilidades.js         ← formatar dinheiro (Kz), iniciais, cores de estado
+    ├── App.tsx               ← lista de páginas e endereços (rotas)
+    ├── configuracao.ts       ← lê o .env (não precisa de mexer)
+    ├── utilidades.ts         ← formatar dinheiro (Kz), iniciais, cores de estado
     ├── estilos/global.css    ← TODAS as cores, tamanhos e estilos
     ├── servicos/             ← comunicação com a API C#
-    │   ├── api.js                  (envio de pedidos + token de sessão)
-    │   ├── autenticacao.js         (iniciar / terminar sessão)
-    │   ├── servicosAdmin.js        (clientes, lavandarias, serviços, artigos, entregadores, perfil)
-    │   └── servicosLavandaria.js   (dashboard, estafetas, pedidos, descontos)
-    ├── dados/                ← dados fictícios (usados sem API)
+    │   ├── api.ts                  (envio de pedidos + token de sessão)
+    │   ├── autenticacao.ts         (iniciar / terminar sessão)
+    │   ├── servicosAdmin.ts        (lavandarias, gestores, serviços, artigos, perfil)
+    │   └── servicosLavandaria.ts   (dashboard, estafetas, pedidos, descontos)
     ├── componentes/          ← peças reutilizáveis (barra lateral, janelas, campos...)
     └── paginas/
         ├── admin/            ← páginas do Administrador
@@ -72,29 +72,27 @@ sukula-web/
 
 | Figma | Ficheiro |
 |---|---|
-| O, O1, O2 Login Administrador | `paginas/admin/LoginAdmin.jsx` |
-| N Página principal | `paginas/admin/PaginaPrincipal.jsx` |
-| P a P5 Gestão de clientes | `paginas/admin/GestaoClientes.jsx` |
-| Q, Q2, Q3, Q4 Gestão de lavandarias | `paginas/admin/GestaoLavandarias.jsx` + `JanelaLavandaria.jsx` |
-| Q1 Detalhes da lavandaria | `paginas/admin/DetalhesLavandaria.jsx` |
-| R, R4 Gestão de serviços | `paginas/admin/GestaoServicos.jsx` |
-| R1 Detalhes do serviço | `paginas/admin/DetalhesServico.jsx` |
-| R2 Adicionar serviço | `paginas/admin/FormularioServico.jsx` |
-| S, S2, S4 Gestão de artigos | `paginas/admin/GestaoArtigos.jsx` + `JanelaArtigo.jsx` |
-| S1 Detalhes do artigo | `paginas/admin/DetalhesArtigo.jsx` |
-| T a T4.1 Gestão de entregadores | `paginas/admin/GestaoEntregadores.jsx` |
-| U a U4.1 Perfil da conta | `paginas/admin/PerfilAdmin.jsx` |
-| J, J1, J2 Login Lavandaria | `paginas/lavandaria/LoginLavandaria.jsx` |
-| K, K1, K2 Dashboard (Dia/Semana/Mês) | `paginas/lavandaria/Dashboard.jsx` |
-| K3 Lista de estafetas | `paginas/lavandaria/ListaEstafetas.jsx` |
-| K4 Produção do estafeta | `paginas/lavandaria/ProducaoEstafeta.jsx` |
-| L Pedidos novos | `paginas/lavandaria/PedidosNovos.jsx` |
-| L2 Em processamento | `paginas/lavandaria/PedidosEmProcessamento.jsx` |
-| L3 Histórico | `paginas/lavandaria/HistoricoPedidos.jsx` |
-| L1 a L1.4, L2.1 a L2.5, L3.1, L3.2 Detalhes do pedido | `paginas/lavandaria/DetalhesPedido.jsx` (+ `JanelasPedido.jsx`, `PainelEstafetas.jsx`) |
-| M a M5.1 Perfil da conta | `paginas/lavandaria/PerfilLavandaria.jsx` |
-| Barra lateral Administrador | `componentes/LayoutAdmin.jsx` |
-| Barra lateral Lavandaria | `componentes/LayoutLavandaria.jsx` |
+| O, O1, O2 Login Administrador | `paginas/admin/LoginAdmin.tsx` |
+| N Página principal | `paginas/admin/PaginaPrincipal.tsx` |
+| P a P5 Gestão de clientes | `paginas/admin/GestaoClientes.tsx` |
+| Q, Q2, Q3, Q4 Gestão de lavandarias | `paginas/admin/GestaoLavandarias.tsx` + `JanelaLavandaria.tsx` |
+| Q1 Detalhes da lavandaria | `paginas/admin/DetalhesLavandaria.tsx` |
+| S, S2, S4 Gestão de artigos | `paginas/admin/GestaoArtigos.tsx` + `JanelaArtigo.tsx` |
+| S1 Detalhes do artigo | `paginas/admin/DetalhesArtigo.tsx` |
+| U a U4.1 Perfil da conta | `paginas/admin/PerfilAdmin.tsx` |
+| J, J1, J2 Login Lavandaria | `paginas/lavandaria/LoginLavandaria.tsx` |
+| K, K1, K2 Dashboard (Dia/Semana/Mês) | `paginas/lavandaria/Dashboard.tsx` |
+| K3 Lista de estafetas | `paginas/lavandaria/ListaEstafetas.tsx` |
+| K4 Produção do estafeta | `paginas/lavandaria/ProducaoEstafeta.tsx` |
+| L Pedidos novos | `paginas/lavandaria/PedidosNovos.tsx` |
+| L2 Em processamento | `paginas/lavandaria/PedidosEmProcessamento.tsx` |
+| L3 Histórico | `paginas/lavandaria/HistoricoPedidos.tsx` |
+| L1 a L1.4, L2.1 a L2.5, L3.1, L3.2 Detalhes do pedido | `paginas/lavandaria/DetalhesPedido.tsx` (+ `JanelasPedido.tsx`, `PainelEstafetas.tsx`) |
+| Gestão de serviços da lavandaria | `paginas/lavandaria/GestaoServicos.tsx` |
+| Utilizadores (clientes) | `paginas/lavandaria/UtilizadoresLavandaria.tsx` + `paginas/utilizadores/ListaClientes.tsx` |
+| M a M5.1 Perfil da conta | `paginas/lavandaria/PerfilLavandaria.tsx` |
+| Barra lateral Administrador | `componentes/LayoutAdmin.tsx` |
+| Barra lateral Lavandaria | `componentes/LayoutLavandaria.tsx` |
 
 ---
 
@@ -108,19 +106,20 @@ ou entre as etiquetas `>texto<`.
 
 **Trocar uma imagem** → substitua o ficheiro em `public/imagens/` mantendo o mesmo nome.
 
-**Acrescentar um item ao menu do Administrador** → `src/componentes/LayoutAdmin.jsx`,
-lista `itensDoMenu`. Depois crie a página e junte a rota em `src/App.jsx`.
+**Acrescentar um item ao menu do Administrador** → `src/componentes/LayoutAdmin.tsx`,
+lista `itensDoMenu`. Depois crie a página e junte a rota em `src/App.tsx`.
 
-**Mudar quantas linhas aparecem nas tabelas** → `src/configuracao.js`, `LINHAS_POR_PAGINA`.
+**Mudar quantas linhas aparecem nas tabelas** → `src/configuracao.ts`, `LINHAS_POR_PAGINA`.
 
-**Mudar os dados de exemplo** → `src/dados/dadosAdmin.js` e `src/dados/dadosLavandaria.js`.
+**Mudar os dados de exemplo** → estão no topo de cada página, no bloco "DADOS FICTÍCIOS desta página".
+Quando a API estiver pronta, apague esse bloco e troque `dadosOuApi(dadosFicticios, () => pedido())` por `pedido()`.
 
 **Ícones** → vêm da biblioteca *lucide-react*. Lista de ícones: https://lucide.dev/icons
 (use o nome em formato `NomeDoIcone`, ex.: `<Trash2 size={18} />`).
 
 ### Como funciona uma página (padrão repetido em todas)
 
-```jsx
+```tsx
 const [clientes, setClientes] = useState(null);   // 1. guardar os dados
 
 useEffect(() => {                                  // 2. ao abrir a página,

@@ -208,7 +208,7 @@ public class Entregador
 |---|---|---|
 | GET | `/perfil` | `{ id, nomeCompleto, email, morada, perfil, estado, fotoUrl, fotoNome, palavraPasseAlteradaHa }` |
 | PUT | `/perfil` | Envia `{ nomeCompleto, morada }` |
-| PUT | `/perfil/palavra-passe` | Envia `{ palavraPasseAtual, novaPalavraPasse }` |
+| PUT | `/perfil/palavra-passe` | Envia `{ novaPalavraPasse }` |
 | POST | `/perfil/foto` | `multipart/form-data`, campo `ficheiro`. Recebe `{ fotoUrl }` |
 | GET | `/perfil/historico-lavandarias` | `[{ id, nome, logoUrl }]` |
 | GET | `/informacoes` | `[{ id, titulo, descricao, perfisAbrangidos, ultimaAtualizacao, versao, texto?, perguntas? }]` |
@@ -229,8 +229,9 @@ O utilizador com sessão iniciada **é** a lavandaria, por isso não há `{id}` 
 | GET | `/lavandaria/conta` | Ver campos abaixo. `pedidosNovos` e `pedidosEmProcessamento` aparecem nos círculos vermelhos do menu |
 | PUT | `/lavandaria/conta` | Envia `{ nome, moradaCompleta, horario, servicosOferecidos, descricao }` |
 | POST | `/lavandaria/conta/foto` | `multipart/form-data`, campo `ficheiro`. Recebe `{ fotoUrl }` |
+| POST | `/lavandaria/conta/logo` | `multipart/form-data`, campo `ficheiro`. Recebe `{ logoUrl }` |
 
-Campos: `id, nome, localizacao, moradaCompleta, fotoUrl, capaUrl, verificada, parceiroDesde, horario,
+Campos: `id, nome, localizacao, moradaCompleta, fotoUrl, logoUrl, capaUrl, verificada, parceiroDesde, horario,
 servicosOferecidos, descricao, totalEstafetas, totalPedidos, avaliacao, telefoneApoio, pedidosNovos, pedidosEmProcessamento`.
 
 ### Controle
@@ -251,7 +252,7 @@ distancia ("1,2 km"), tempo ("~6 min")`.
 | Método | Endereço | Notas |
 |---|---|---|
 | GET | `/lavandaria/pedidos/novos?pesquisa=` | `[{ id, numero, cliente, bairro, servico, pecas, recolhaAgendada, valor, estado }]` |
-| GET | `/lavandaria/pedidos/em-processamento?pesquisa=` | `{ resumo: { emLavagem, emEngomagem, prontosParaEntrega, atrasados }, itens: [{ id, numero, cliente, bairro, servico, pecas, recebidoEm, etapa, progresso }] }` |
+| GET | `/lavandaria/pedidos/em-processamento?pesquisa=` | `{ resumo: { emLavagem, emEngomagem, prontosParaEntrega, atrasados }, itens: [{ id, numero, cliente, bairro, servico, pecas, recebidoEm, etapa, progresso, estado }] }`. `estado`: `Em curso` ou `Pronto` |
 | GET | `/lavandaria/pedidos/historico?pesquisa=&resultado=&pagina=1&tamanhoPagina=8` | Paginado + `resumo: { todos, realizados, naoRealizados, periodo }`. `resultado`: vazio, `Realizados`, `Não realizados` |
 | GET | `/lavandaria/pedidos/{id}` | Detalhes completos (ver abaixo) |
 | POST | `/lavandaria/pedidos/{id}/encaminhar` | `{ estafetaId }` — encaminhar para recolha |
@@ -259,6 +260,7 @@ distancia ("1,2 km"), tempo ("~6 min")`.
 | POST | `/lavandaria/pedidos/{id}/confirmar-recolha` | `{ observacoes }` |
 | POST | `/lavandaria/pedidos/{id}/fotos` | Fotos do pedido pronto (uma por pedido HTTP), campo `ficheiro` |
 | POST | `/lavandaria/pedidos/{id}/confirmar-execucao` | |
+| PUT | `/lavandaria/pedidos/{id}/estado` | `{ estado }`: `Em curso` ou `Pronto`. Só pedidos `Pronto` podem ser encaminhados para entrega |
 | POST | `/lavandaria/pedidos/{id}/encaminhar-entrega` | `{ estafetaId }` |
 
 **Estados do pedido** (use exatamente estes textos):
@@ -282,16 +284,18 @@ Detalhes do pedido (`GET /lavandaria/pedidos/{id}`):
   "prazoConclusao": "Ter, 03 Nov · 18:00",
   "avaliacao": { "estrelas": 5, "nota": "5,0", "comentario": "...", "autor": "Ana Paula Ferreira · 04 Nov" },
   "tempoTotal": "44h 52min",
+  "historico": { "recolhidoEm": "02 Nov 2026, 15:20", "entregueEm": "04 Nov 2026, 10:34" },
   "naoRealizado": null
 }
 ```
 Quando o pedido **não foi realizado**, `naoRealizado` = `{ motivo, reembolso, notaInterna }`.
+`historico.recolhidoEm` e `historico.entregueEm` ficam `null` enquanto o pedido não foi recolhido/entregue (aparece na janela da aba Histórico).
 
 ### Perfil da lavandaria
 | Método | Endereço | Notas |
 |---|---|---|
 | GET | `/lavandaria/historico` | `{ resumo: [{ titulo, valor, icone }], meses: [{ mes, pedidos, pecas, receita, avaliacao, variacao }], marcos: [{ data, titulo, icone }] }` |
-| GET | `/lavandaria/descontos` | `{ resumo: { cupoesAtivos, utilizacoesMes, descontoConcedido }, itens: [Desconto] }` |
+| GET | `/lavandaria/descontos` | `{ resumo: { cupoesAtivos, descontoConcedido }, itens: [Desconto] }` |
 | POST | `/lavandaria/descontos` | `{ codigo, tipo, valor, limite, validoDe, validoAte, servicos: [...] }` |
 | PUT | `/lavandaria/descontos/{id}/estado` | `{ ativo: true/false }` |
 

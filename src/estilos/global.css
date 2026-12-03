@@ -9,6 +9,9 @@
   --azul-medio: #0064b4;      /* ligações e destaques */
   --azul-claro: #bfe2fe;      /* fundo dos itens ativos e etiquetas */
   --azul-muito-claro: #eef6ff;
+  --destaque: #00477f;        /* fundo de botões principais, itens ativos */
+  --destaque-hover: #003a69;
+  --sobre-destaque: #ffffff;  /* texto por cima de fundos de destaque/cor */
   --fundo: #f5f8fb;           /* fundo das páginas */
   --fundo-tabela: #f8fafc;    /* cabeçalho das tabelas */
   --branco: #ffffff;
@@ -126,7 +129,7 @@ button {
   margin-bottom: 18px;
 }
 
-/* Cartão do administrador: sem o fundo azul */
+/* Cartão do perfil sem o fundo azul (administrador e lavandaria) */
 .cartao-perfil-lateral.sem-fundo {
   background: none;
   padding-left: 10px;
@@ -199,8 +202,8 @@ button {
 }
 
 .item-menu.ativo {
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
   font-weight: 600;
 }
 
@@ -231,7 +234,7 @@ button {
 }
 
 .submenu .item-menu.ativo {
-  color: var(--branco);
+  color: var(--sobre-destaque);
 }
 
 .contador-menu {
@@ -241,7 +244,7 @@ button {
   padding: 0 6px;
   border-radius: 10px;
   background: var(--vermelho);
-  color: var(--branco);
+  color: var(--sobre-destaque);
   font-size: 11px;
   font-weight: 700;
   display: flex;
@@ -510,12 +513,12 @@ button {
 }
 
 .botao-primario {
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
 }
 
 .botao-primario:hover:not(:disabled) {
-  background: #003a69;
+  background: var(--destaque-hover);
 }
 
 .botao-secundario {
@@ -529,9 +532,20 @@ button {
   color: var(--azul);
 }
 
+/* Branco com borda azul escura (ex.: "Ver detalhes" nos pedidos) */
+.botao-contorno {
+  background: var(--branco);
+  color: var(--azul);
+  border-color: var(--destaque);
+}
+
+.botao-contorno:hover:not(:disabled) {
+  background: var(--fundo);
+}
+
 .botao-perigo {
   background: var(--vermelho);
-  color: var(--branco);
+  color: var(--sobre-destaque);
 }
 
 .botao-perigo-claro {
@@ -541,12 +555,12 @@ button {
 
 .botao-verde {
   background: var(--verde);
-  color: var(--branco);
+  color: var(--sobre-destaque);
 }
 
 .botao-escuro {
   background: var(--texto-escuro);
-  color: var(--branco);
+  color: var(--sobre-destaque);
 }
 
 .botao-pequeno {
@@ -610,8 +624,8 @@ button {
 }
 
 .seletor button.ativo {
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
 }
 
 /* ---- Separadores (abas sublinhadas) ---- */
@@ -658,9 +672,9 @@ button {
 }
 
 .pilula.ativo {
-  background: var(--azul);
-  color: var(--branco);
-  border-color: var(--azul);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  border-color: var(--destaque);
 }
 
 /* =====================================================================
@@ -876,9 +890,9 @@ textarea.area-texto:focus {
 }
 
 .escolha.ativo {
-  background: var(--azul);
-  border-color: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: var(--sobre-destaque);
 }
 
 .escolha.ativo-claro {
@@ -949,6 +963,29 @@ textarea.area-texto:focus {
   white-space: nowrap;
 }
 
+/* Tabela compacta: colunas ajustadas ao conteúdo e linhas baixas */
+.cartao-compacto {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.tabela-compacta {
+  width: auto;
+  min-width: 640px;
+  font-size: 14px;
+}
+
+.tabela-compacta th {
+  height: 40px;
+  padding: 0 20px;
+}
+
+.tabela-compacta td {
+  height: 48px;
+  padding: 6px 20px;
+  white-space: nowrap;
+}
+
 .celula-pessoa {
   display: flex;
   align-items: center;
@@ -1003,9 +1040,9 @@ textarea.area-texto:focus {
 }
 
 .paginacao button.ativo {
-  background: var(--azul);
-  color: var(--branco);
-  border-color: var(--azul);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  border-color: var(--destaque);
 }
 
 /* =====================================================================
@@ -1111,7 +1148,7 @@ textarea.area-texto:focus {
 }
 
 .interruptor.ligado {
-  background: var(--azul);
+  background: var(--destaque);
 }
 
 .interruptor.ligado.verde {
@@ -1330,7 +1367,7 @@ textarea.area-texto:focus {
   height: 44px;
   border-radius: 50%;
   background: var(--verde);
-  color: var(--branco);
+  color: var(--sobre-destaque);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1413,7 +1450,7 @@ textarea.area-texto:focus {
   min-height: 100vh;
   background-size: cover;
   background-position: center;
-  color: var(--branco);
+  color: var(--sobre-destaque);
   padding: 56px 64px;
   display: flex;
   flex-direction: column;
@@ -1643,7 +1680,7 @@ textarea.area-texto:focus {
   position: relative;
   width: 60%;
   max-width: 40px;
-  background: var(--azul);
+  background: var(--destaque);
   border-radius: 6px 6px 0 0;
 }
 
@@ -1656,8 +1693,8 @@ textarea.area-texto:focus {
   top: -30px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
   font-size: 10px;
   font-weight: 700;
   padding: 4px 10px;
@@ -1747,7 +1784,7 @@ textarea.area-texto:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--branco);
+  color: var(--sobre-destaque);
   position: relative;
   z-index: 1;
 }
@@ -1852,8 +1889,8 @@ textarea.area-texto:focus {
 }
 
 .mapa .marcador .pino.cheio {
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
 }
 
 .mapa .marcador .distancia {
@@ -1882,8 +1919,8 @@ textarea.area-texto:focus {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
   border: 2px solid var(--branco);
   display: flex;
   align-items: center;
@@ -1925,8 +1962,8 @@ textarea.area-texto:focus {
   position: absolute;
   top: -9px;
   right: 10px;
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
   font-size: 9px;
   font-weight: 700;
   padding: 3px 8px;
@@ -1990,6 +2027,97 @@ textarea.area-texto:focus {
   font-weight: 700;
 }
 
+/* Histórico da lavandaria (Perfil da conta do Administrador) */
+.chip-contagem {
+  background: var(--azul-claro);
+  color: var(--azul);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tabela-historico {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.tabela-historico td {
+  background: var(--fundo);
+  padding: 12px 16px;
+  vertical-align: middle;
+  transition: background 0.15s;
+}
+
+.tabela-historico td:first-child {
+  border-radius: 12px 0 0 12px;
+}
+
+.tabela-historico td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.tabela-historico tr:hover td {
+  background: var(--azul-muito-claro);
+}
+
+.tabela-historico .numero {
+  width: 52px;
+  color: var(--texto-cinza-claro);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tabela-historico .logo {
+  width: 56px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.tabela-historico .nome {
+  color: var(--azul);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Navbar das secções (Perfil da conta do Administrador) */
+.navbar-seccoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+}
+
+.navbar-seccoes button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--azul);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Mesma cor de hover do menu lateral (.item-menu:hover) */
+.navbar-seccoes button:hover {
+  background: var(--fundo);
+}
+
+/* Mesmo estilo do item ativo do menu lateral (.item-menu.ativo) */
+.navbar-seccoes button.ativo {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  font-weight: 600;
+}
+
 .menu-seccoes .sair-vermelho {
   color: var(--vermelho);
   font-weight: 700;
@@ -2040,8 +2168,8 @@ textarea.area-texto:focus {
 
 .cupao .lado-valor {
   width: 88px;
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2130,8 +2258,8 @@ textarea.area-texto:focus {
   height: 28px;
   border-radius: 50%;
   border: 2px solid var(--branco);
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2164,8 +2292,8 @@ textarea.area-texto:focus {
 
 .caixa-ajuda {
   margin-top: auto;
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
   border-radius: 12px;
   padding: 16px;
 }
@@ -2291,9 +2419,378 @@ textarea.area-texto:focus {
   height: 30px;
   border-radius: 50%;
   border: 2px solid var(--branco);
-  background: var(--azul);
-  color: var(--branco);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* ---- Perfil da lavandaria: logo e mini tabela de serviços ---- */
+.imagem-lavandaria-editavel {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.imagem-lavandaria-botao {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--destaque);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  pointer-events: none;
+}
+
+.imagens-lavandaria {
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.logo-lavandaria {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid var(--borda-forte);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.logo-lavandaria img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 14px;
+}
+
+.logo-lavandaria.vazio {
+  background: var(--azul-claro);
+  color: var(--azul);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.mini-tabela {
+  max-width: 520px;
+}
+
+.mini-tabela .tabela th,
+.mini-tabela .tabela td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: 12px;
+}
+
+/* ---- Campo do horário: calendário da semana + horas ---- */
+.painel-horario {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max(100%, 380px);
+  padding: 16px;
+  background: var(--branco);
+  border: 1.5px solid var(--borda);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 71, 127, 0.14);
+}
+
+.calendario-semana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.calendario-semana .escolha {
+  min-width: 0;
+  padding: 0;
+  height: 38px;
+  font-size: 12px;
+}
+
+.painel-horario .lista-selecao {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* ---- Login: sem azul claro nos campos ----
+   O Chrome pinta de azul claro os campos preenchidos automaticamente.
+   A sombra interior branca tapa esse fundo. */
+.login-formulario .caixa-campo:focus-within {
+  border-color: var(--destaque);
+}
+
+.login-formulario .caixa-campo input:-webkit-autofill,
+.login-formulario .caixa-campo input:-webkit-autofill:hover,
+.login-formulario .caixa-campo input:-webkit-autofill:focus,
+.login-formulario .caixa-campo input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--branco) inset;
+  box-shadow: 0 0 0 1000px var(--branco) inset;
+  -webkit-text-fill-color: var(--texto-escuro);
+  caret-color: var(--texto-escuro);
+  transition: background-color 9999s ease-out;
+}
+
+/* ---- Perfil e Principal da lavandaria: azul escuro da identidade em vez do azul claro ---- */
+.perfil-lavandaria a,
+.perfil-lavandaria .botao-ligacao {
+  color: var(--azul);
+}
+
+.perfil-lavandaria .icone-quadrado.azul,
+.principal-lavandaria .icone-quadrado.azul {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+.perfil-lavandaria .cartao-azul-claro {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+.perfil-lavandaria .cartao-azul-claro small {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.perfil-lavandaria .cartao-azul-claro strong {
+  color: var(--sobre-destaque);
+}
+
+.perfil-lavandaria .logo-lavandaria.vazio {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+.perfil-lavandaria .escolha.ativo-claro {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+.perfil-lavandaria .caixa-campo:focus-within,
+.perfil-lavandaria .campo-selecao .caixa-campo.aberto {
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 3px rgba(0, 71, 127, 0.12);
+}
+
+.perfil-lavandaria .campo-selecao .caixa-campo svg:last-child {
+  color: var(--azul);
+}
+
+.perfil-lavandaria .lista-selecao button:hover,
+.perfil-lavandaria .lista-selecao button.escolhida {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+.perfil-lavandaria .barra-progresso div {
+  background: var(--destaque);
+}
+
+/* ---- Estado do pedido clicável (Em processamento) ---- */
+.botao-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--azul);
+  cursor: pointer;
+}
+
+.botao-estado:hover {
+  background: var(--fundo);
+}
+
+/* ---- Todas as modais: ícones em azul escuro em vez do azul claro ---- */
+.modal .icone-quadrado.azul,
+.modal .icone-redondo,
+.modal .circulo-icone.azul {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+/* =====================================================================
+   PAINEL DO ADMINISTRADOR: MODO ESCURO (azul escuro)
+   A classe "tema-escuro" está no LayoutAdmin. As páginas e as janelas
+   do administrador ficam dentro dele, por isso usam estas cores.
+   A maior parte vem só de trocar as variáveis; em baixo ficam as
+   cores que estavam escritas diretamente.
+   ===================================================================== */
+.tema-escuro {
+  --fundo: #071a2e;              /* fundo das páginas */
+  --branco: #0e2742;             /* cartões, barras, janelas, campos */
+  --fundo-tabela: #0b223b;
+  --borda: #1c3b5e;
+  --borda-forte: #2a4c73;
+
+  --azul: #e6eef7;               /* textos fortes e ícones */
+  --azul-medio: #6fb1ee;         /* ligações e destaques */
+  --azul-claro: #16406b;         /* fundos suaves (ícones, etiquetas) */
+  --azul-muito-claro: #12324f;
+
+  --destaque: #0b5ea8;           /* botões principais e item ativo do menu */
+  --destaque-hover: #1570c2;
+  --sobre-destaque: #ffffff;
+
+  --texto: #eef3f8;
+  --texto-escuro: #e3eaf2;
+  --texto-cinza: #9db0c5;
+  --texto-cinza-claro: #6e86a1;
+
+  --verde-claro: #0f3b2c;
+  --vermelho-claro: #45202a;
+  --laranja-claro: #3d2c12;
+  --roxo-claro: #2a2550;
+
+  --sombra-cartao: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --sombra-modal: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+  background: var(--fundo);
+  color: var(--azul);
+  color-scheme: dark;            /* barras de deslocamento e campos nativos escuros */
+}
+
+/* Logótipo Sukula a branco para se ler no fundo escuro */
+.tema-escuro .barra-lateral .logo {
+  filter: brightness(0) invert(1);
+}
+
+/* Cores que estavam escritas diretamente no CSS */
+.tema-escuro .cartao-perfil-lateral small,
+.tema-escuro .caixa-ajuda small {
+  color: var(--texto-cinza);
+}
+
+.tema-escuro .titulo-menu,
+.tema-escuro .pesquisa-superior input::placeholder {
+  color: var(--texto-cinza-claro);
+}
+
+.tema-escuro .etiqueta.cinza,
+.tema-escuro .barra-progresso,
+.tema-escuro .grafico .barra-meta {
+  background: #1a3350;
+}
+
+.tema-escuro .interruptor {
+  background: #2a4c73;
+}
+
+.tema-escuro .aviso-amarelo {
+  border-color: #6b4d1a;
+  color: #f3c27a;
+}
+
+.tema-escuro .cupao.expirado .lado-valor {
+  background: #2a4c73;
+}
+
+.tema-escuro .cupao.expirado .lado-info {
+  background: #0b223b;
+}
+
+.tema-escuro .mapa {
+  background-color: #0b223b;
+}
+
+.tema-escuro .mapa .zona-verde {
+  background: #12392b;
+}
+
+/* Fundo das janelas (modais) um pouco mais escuro */
+.tema-escuro .fundo-modal,
+.tema-escuro .fundo-modal.escuro {
+  background: rgba(2, 10, 20, 0.7);
+}
+
+/* Campos preenchidos automaticamente pelo browser */
+.tema-escuro input:-webkit-autofill,
+.tema-escuro input:-webkit-autofill:hover,
+.tema-escuro input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--branco) inset;
+  -webkit-text-fill-color: var(--texto-escuro);
+}
+
+/* ---- Cartões das secções de gestão (página principal do administrador) ----
+   A imagem vem em --imagem-seccao; por cima vai um degradê azul escuro
+   para o texto branco se ler bem. */
+.cartao-seccao {
+  position: relative;
+  overflow: hidden;
+  min-height: 180px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: none;
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.cartao-seccao::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(180deg, rgba(0, 71, 127, 0.25) 0%, rgba(7, 26, 46, 0.55) 45%, rgba(7, 26, 46, 0.95) 100%),
+    var(--imagem-seccao);
+  background-size: cover;
+  /* 1.º valor = degradê; 2.º = foto, vem de "posicao" em PaginaPrincipal.tsx */
+  background-position: center, var(--posicao-seccao, center);
+  transition: transform 0.35s ease;
+}
+
+/* Grelha dos cartões das secções.
+   AJUSTE MANUAL: mude a largura de cada cartão em --largura-cartao-seccao. */
+.grelha-seccoes {
+  --largura-cartao-seccao: 240px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--largura-cartao-seccao));
+  gap: 16px;
+}
+
+.cartao-seccao:hover::before {
+  transform: scale(1.06);
+}
+
+.cartao-seccao .titulo-cartao {
+  color: #ffffff;
+  font-size: 16px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.cartao-seccao .icone-seccao {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 71, 127, 0.85);
+  color: #ffffff;
+}
+
+.cartao-seccao .abrir-seccao {
+  margin-top: 8px;
+  gap: 4px;
+  justify-content: flex-end;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
 }

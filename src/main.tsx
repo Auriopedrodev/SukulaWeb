@@ -1,13 +1,14 @@
-// PASSO 2 do fluxo: main.tsx
-// Liga o React à <div id="root"> do index.html e carrega as cores (index.css).
-// A seguir vem o App.tsx (PASSO 3).
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import "./index.css";
-import App from "./App.tsx";
+// Ponto de entrada do site: liga o React à página index.html
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import './estilos/global.css';
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>
 );
