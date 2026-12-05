@@ -1,14 +1,13 @@
 // =====================================================================
 //  Ecrã L2 - Gestão de pedidos > Em processamento
-//  Tabela: Nº pedido, Cliente, Estado e as ações "Ver detalhes" e
-//  "Encaminhar entrega". As duas ações abrem a janela de resumo do
-//  pedido (a mesma dos Pedidos novos).
+//  Tabela: Nº pedido, Cliente, Tipo, Estado e os botões:
+//    - "Ver detalhes" -> abre a janela de resumo do pedido
+//    - "Concluir"     -> passa o pedido para o "Histórico"
 //  O Estado ("Em curso" ou "Pronto") muda-se numa janela própria.
-//  Só com o estado "Pronto" o pedido pode ser encaminhado para entrega.
+//  Só com o estado "Pronto" o pedido pode ser concluído.
 // =====================================================================
 
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ClipboardCheck } from 'lucide-react';
 import BarraSuperior from '../../componentes/BarraSuperior';
 import { EstadoCarregamento, Etiqueta } from '../../componentes/Basicos';
@@ -16,38 +15,27 @@ import { CampoSelecao } from '../../componentes/Formulario';
 import { AvisoFlutuante, Modal } from '../../componentes/Modais';
 import SeparadoresPedidos from './SeparadoresPedidos';
 import JanelaResumoPedido from './JanelaResumoPedido';
-import { alterarEstadoPedido, listarPedidosEmProcessamento } from '../../servicos/servicosLavandaria';
+import { alterarEstadoPedido, concluirPedido, listarPedidosEmProcessamento } from '../../servicos/servicosLavandaria';
 import { dadosOuApi } from '../../servicos/api';
 import { contem } from '../../utilidades';
+import { nomeTipo } from './tiposPedido';
+// DADOS FICTÍCIOS (só com VITE_USAR_DADOS_FICTICIOS=true). Ver pedidoFicticio.ts
+import { moverPedidoFicticio, pedidosEmProcessamentoFicticios as pedidosFicticios, pedidosHistoricoFicticios } from './pedidoFicticio';
 
 // Estados possíveis de um pedido em processamento
 const ESTADO_EM_CURSO = 'Em curso';
 const ESTADO_PRONTO = 'Pronto';
 const ESTADOS = [ESTADO_EM_CURSO, ESTADO_PRONTO];
 
-const AVISO_PRONTO = 'Mude o estado para "Pronto" para encaminhar a entrega.';
-
-// ---------------------------------------------------------------------
-//  DADOS FICTÍCIOS desta página (só com VITE_USAR_DADOS_FICTICIOS=true).
-//  Quando a API estiver pronta: apague este bloco e troque
-//  dadosOuApi(dadosFicticios, () => pedido()) por pedido().
-// ---------------------------------------------------------------------
-const pedidosFicticios = [
-  { id: 10476, numero: '#SK-10476', cliente: 'Helena Sousa', estado: ESTADO_PRONTO },
-  { id: 10473, numero: '#SK-10473', cliente: 'Carlos Domingos', estado: ESTADO_EM_CURSO },
-  { id: 10470, numero: '#SK-10470', cliente: 'Rui Manuel', estado: ESTADO_EM_CURSO },
-  { id: 10465, numero: '#SK-10465', cliente: 'Marta Cassoma', estado: ESTADO_EM_CURSO },
-];
+const AVISO_PRONTO = 'Mude o estado para "Pronto" para concluir o pedido.';
 
 const estaPronto = (pedido) => pedido?.estado === ESTADO_PRONTO;
 
 export default function PedidosEmProcessamento() {
-  const navegar = useNavigate();
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState('');
   const [pesquisa, setPesquisa] = useState('');
-  // Pedido mostrado na janela de resumo e porque foi aberta ('detalhes' ou 'entrega')
-  const [janela, setJanela] = useState(null);
+  const [pedidoAberto, setPedidoAberto] = useState(null); // pedido mostrado na janela de resumo
   const [pedidoEstado, setPedidoEstado] = useState(null); // pedido na janela "Alterar estado"
   const [aviso, setAviso] = useState(null);
 
@@ -58,8 +46,21 @@ export default function PedidosEmProcessamento() {
     ).then(setDados).catch((falha) => setErro(falha.message));
   }, [pesquisa]);
 
-  // Segue para o detalhe do pedido, já na etapa de escolher o estafeta da entrega
-  const encaminharEntrega = (pedido) => navegar('/lavandaria/pedidos/em-processamento/' + pedido.id + '?etapa=entrega');
+  // Passa o pedido para a tabela "Histórico"
+  async function concluir(pedido) {
+    try {
+      await dadosOuApi(
+        () => moverPedidoFicticio(pedido.id, pedidosFicticios, pedidosHistoricoFicticios, 'Concluído'),
+        () => concluirPedido(pedido.id)
+      );
+      // Tira a linha da tabela sem voltar a carregar a lista
+      setDados((atual) => ({ ...atual, itens: atual.itens.filter((p) => p.id !== pedido.id) }));
+      setPedidoAberto(null);
+      setAviso({ titulo: 'Pedido concluído', texto: 'O pedido ' + pedido.numero + ' passou para o "Histórico".' });
+    } catch (falha) {
+      setAviso({ titulo: 'Não foi possível concluir', texto: falha.message });
+    }
+  }
 
   async function guardarEstado(pedido, estado) {
     await dadosOuApi(
@@ -71,12 +72,12 @@ export default function PedidosEmProcessamento() {
     setPedidoEstado(null);
     setAviso({
       titulo: 'Estado atualizado',
-      texto: 'O pedido ' + pedido.numero + ' está agora "' + estado + '".' + (estado === ESTADO_PRONTO ? ' Já pode encaminhar a entrega.' : ''),
+      texto: 'O pedido ' + pedido.numero + ' está agora "' + estado + '".' + (estado === ESTADO_PRONTO ? ' Já pode concluir o pedido.' : ''),
     });
   }
 
   // O estado do pedido aberto na janela de resumo vem da linha da tabela (sempre atualizado)
-  const pedidoNaJanela = janela && dados ? dados.itens.find((p) => p.id === janela.pedido.id) || janela.pedido : null;
+  const pedidoNaJanela = pedidoAberto && dados ? dados.itens.find((p) => p.id === pedidoAberto.id) || pedidoAberto : null;
 
   return (
     <>
@@ -94,6 +95,7 @@ export default function PedidosEmProcessamento() {
                 <tr>
                   <th>Nº pedido</th>
                   <th>Cliente</th>
+                  <th>Tipo</th>
                   <th>Estado</th>
                   <th />
                 </tr>
@@ -103,6 +105,7 @@ export default function PedidosEmProcessamento() {
                   <tr key={pedido.id}>
                     <td className="forte">{pedido.numero}</td>
                     <td className="texto-escuro">{pedido.cliente}</td>
+                    <td className="texto-cinza">{nomeTipo(pedido.tipo)}</td>
                     <td>
                       <button type="button" className="botao-estado" title="Alterar estado" onClick={() => setPedidoEstado(pedido)}>
                         <Etiqueta texto={pedido.estado || ESTADO_EM_CURSO} cor={estaPronto(pedido) ? 'verde' : 'laranja'} />
@@ -111,7 +114,7 @@ export default function PedidosEmProcessamento() {
                     </td>
                     <td className="acoes">
                       <div className="linha" style={{ gap: 6, justifyContent: 'flex-end' }}>
-                        <button type="button" className="botao botao-pequeno botao-contorno" onClick={() => setJanela({ pedido, motivo: 'detalhes' })}>
+                        <button type="button" className="botao botao-pequeno botao-contorno" onClick={() => setPedidoAberto(pedido)}>
                           Ver detalhes
                         </button>
                         <button
@@ -119,9 +122,9 @@ export default function PedidosEmProcessamento() {
                           className="botao botao-pequeno botao-primario"
                           disabled={!estaPronto(pedido)}
                           title={estaPronto(pedido) ? '' : AVISO_PRONTO}
-                          onClick={() => setJanela({ pedido, motivo: 'entrega' })}
+                          onClick={() => concluir(pedido)}
                         >
-                          Encaminhar entrega
+                          Concluir
                         </button>
                       </div>
                     </td>
@@ -136,13 +139,13 @@ export default function PedidosEmProcessamento() {
       {pedidoNaJanela && (
         <JanelaResumoPedido
           idPedido={pedidoNaJanela.id}
-          subtitulo={janela.motivo === 'detalhes' ? 'Informação do pedido' : 'Confira os dados antes de encaminhar para entrega'}
-          textoEncaminhar="Encaminhar entrega"
+          subtitulo="Confira os dados antes de concluir"
+          textoEncaminhar="Concluir"
           podeEncaminhar={estaPronto(pedidoNaJanela)}
           avisoEncaminhar={AVISO_PRONTO}
           mostrarMapaRecolha={false}
-          aoFechar={() => setJanela(null)}
-          aoEncaminhar={encaminharEntrega}
+          aoFechar={() => setPedidoAberto(null)}
+          aoEncaminhar={concluir}
         />
       )}
 

@@ -100,6 +100,18 @@ export function alterarEstadoPedido(id, estado) {
   return atualizar('/lavandaria/pedidos/' + id + '/estado', { estado });
 }
 
+// POST /api/lavandaria/pedidos/{id}/processar
+// Passa o pedido de "Pedidos novos" para "Em processamento".
+export function passarParaProcessamento(id) {
+  return criar('/lavandaria/pedidos/' + id + '/processar', {});
+}
+
+// POST /api/lavandaria/pedidos/{id}/concluir
+// Passa o pedido de "Em processamento" para o "Histórico".
+export function concluirPedido(id) {
+  return criar('/lavandaria/pedidos/' + id + '/concluir', {});
+}
+
 // POST /api/lavandaria/pedidos/{id}/encaminhar-entrega   Envia: { estafetaId }
 export function encaminharParaEntrega(id, estafetaId) {
   return criar('/lavandaria/pedidos/' + id + '/encaminhar-entrega', { estafetaId });

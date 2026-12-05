@@ -4,10 +4,52 @@
 //  Quando a API estiver pronta: apague este ficheiro e use obterPedido(id).
 // =====================================================================
 
-// Nome do cliente de cada pedido novo da lista fictícia
-const nomesClientesFicticios = {
-  10491: 'Ana Paula Ferreira', 10490: 'Domingos Bento', 10488: 'Luísa Neto', 10486: 'Pedro Kapalo', 10484: 'Sofia Cassule',
-};
+// ---------------------------------------------------------------------
+//  LISTAS DAS TRÊS TABELAS (Pedidos novos, Em processamento e Histórico)
+//  Estão aqui juntas para um pedido poder passar de uma tabela para outra.
+//  "tipo" diz se o pedido tem recolha, entrega ou as duas (ver tiposPedido.ts).
+// ---------------------------------------------------------------------
+export const pedidosNovosFicticios = [
+  { id: 10491, numero: '#SK-10491', cliente: 'Ana Paula Ferreira', tipo: 'recolha-entrega', estado: 'Novo' },
+  { id: 10490, numero: '#SK-10490', cliente: 'Domingos Bento', tipo: 'recolha', estado: 'Novo' },
+  { id: 10488, numero: '#SK-10488', cliente: 'Luísa Neto', tipo: 'entrega', estado: 'Novo' },
+  { id: 10486, numero: '#SK-10486', cliente: 'Pedro Kapalo', tipo: 'recolha-entrega', estado: 'Novo' },
+  { id: 10484, numero: '#SK-10484', cliente: 'Sofia Cassule', tipo: 'recolha', estado: 'Novo' },
+];
+
+export const pedidosEmProcessamentoFicticios = [
+  { id: 10476, numero: '#SK-10476', cliente: 'Helena Sousa', tipo: 'recolha-entrega', estado: 'Pronto' },
+  { id: 10473, numero: '#SK-10473', cliente: 'Carlos Domingos', tipo: 'entrega', estado: 'Em curso' },
+  { id: 10470, numero: '#SK-10470', cliente: 'Rui Manuel', tipo: 'recolha', estado: 'Em curso' },
+  { id: 10465, numero: '#SK-10465', cliente: 'Marta Cassoma', tipo: 'recolha-entrega', estado: 'Em curso' },
+];
+
+export const pedidosHistoricoFicticios = [
+  { id: 10479, numero: '#SK-10479', cliente: 'Carlos Domingos', tipo: 'recolha-entrega' },
+  { id: 10474, numero: '#SK-10474', cliente: 'Joaquim Lopes', tipo: 'entrega' },
+  { id: 10468, numero: '#SK-10468', cliente: 'Rui Manuel', tipo: 'recolha' },
+  { id: 10461, numero: '#SK-10461', cliente: 'Marta Cassoma', tipo: 'recolha-entrega' },
+  { id: 10457, numero: '#SK-10457', cliente: 'Beatriz Quintas', tipo: 'recolha-entrega' },
+  { id: 10452, numero: '#SK-10452', cliente: 'Nelson Afonso', tipo: 'entrega' },
+  { id: 10449, numero: '#SK-10449', cliente: 'Rosa Fernandes', tipo: 'recolha' },
+  { id: 10445, numero: '#SK-10445', cliente: 'Mário Gaspar', tipo: 'recolha-entrega' },
+];
+
+// Tira o pedido da lista "origem", muda o estado e põe-no no início da lista "destino"
+export function moverPedidoFicticio(id, origem, destino, novoEstado) {
+  const posicao = origem.findIndex((p) => p.id === id);
+  if (posicao === -1) return;
+  const pedido = origem[posicao];
+  origem.splice(posicao, 1);
+  pedido.estado = novoEstado;
+  destino.unshift(pedido);
+}
+
+// Procura um pedido nas três listas
+function procurarNasListas(id) {
+  const todos = [...pedidosNovosFicticios, ...pedidosEmProcessamentoFicticios, ...pedidosHistoricoFicticios];
+  return todos.find((p) => p.id === Number(id));
+}
 
 // Estado de cada pedido das listas fictícias (os outros contam como 'Novo')
 const estadosFicticios = {
@@ -27,16 +69,18 @@ const pecasFicticias = [
 
 export function pedidoFicticio(id) {
   const naoRealizado = Number(id) === 10461;
+  const daLista = procurarNasListas(id);
 
   return {
     id: Number(id),
     numero: '#SK-' + id,
     estado: estadosFicticios[id] || 'Novo',
+    tipo: daLista ? daLista.tipo : 'recolha-entrega', // 'recolha', 'entrega' ou 'recolha-entrega'
     criadoEm: naoRealizado ? 'Criado a 31 Out às 20:15' : 'Criado hoje às 13:42',
     resumoServico: naoRealizado ? 'Lavagem + Calçados, 7 peças' : 'Lavagem e engomagem + Calçados, 7 peças',
     cliente: naoRealizado
       ? { nome: 'Marta Cassoma', telefone: '+244 935 118 902', clienteDesde: 'Jun 2026' }
-      : { nome: nomesClientesFicticios[id] || 'Ana Paula Ferreira', telefone: '+244 923 456 781', clienteDesde: 'Mar 2026' },
+      : { nome: daLista ? daLista.cliente : 'Ana Paula Ferreira', telefone: '+244 923 456 781', clienteDesde: 'Mar 2026' },
     endereco: naoRealizado ? 'Rua 21 de Janeiro, Prédio 7, 3º Esq., Viana' : 'Rua do Talatona, Cond. Jardim de Rosas, Casa 14, Talatona',
     enderecoCurto: 'Cond. Jardim de Rosas, Casa 14',
     tipoResidencia: naoRealizado ? 'Prédio, 3º andar, sem elevador' : 'Vivenda, Portão azul',

@@ -1,19 +1,23 @@
 // =====================================================================
 //  Janela "Resumo do pedido"
-//  Abre no botão Encaminhar dos Pedidos novos e nos botões Ver detalhes /
-//  Encaminhar entrega dos pedidos Em processamento.
-//  Mostra cliente, recolha e entrega (data, hora e local), peças e valores.
+//  Abre no botão "Ver detalhes" dos Pedidos novos, Em processamento e Histórico.
+//  Mostra cliente, recolha e/ou entrega (data, hora e local), peças e valores.
+//  Conforme o tipo do pedido (ver tiposPedido.ts) aparece:
+//    - só o bloco de Recolha            (tipo 'recolha')
+//    - só o bloco de Entrega            (tipo 'entrega')
+//    - os blocos de Recolha e Entrega   (tipo 'recolha-entrega')
 //  Em baixo: Voltar (fecha) ou o botão de encaminhar (textoEncaminhar).
 // =====================================================================
 
 import { useEffect, useState } from 'react';
-import { Calendar, Clock, MapPin, Navigation, PackageCheck, Truck, User } from 'lucide-react';
+import { Calendar, Clock, MapPin, Navigation, Package, PackageCheck, Truck, User } from 'lucide-react';
 import { Modal } from '../../componentes/Modais';
 import { EstadoCarregamento } from '../../componentes/Basicos';
 import { obterPedido } from '../../servicos/servicosLavandaria';
 import { formatarKz } from '../../utilidades';
 import { dadosOuApi } from '../../servicos/api';
 import { pedidoFicticio } from './pedidoFicticio';
+import { nomeTipo, temEntrega, temRecolha } from './tiposPedido';
 
 // Endereço do Google Maps para um local (usa as coordenadas se a API as enviar)
 function enderecoMapa(local, coordenadas?) {
@@ -80,26 +84,33 @@ export default function JanelaResumoPedido({
 
       {pedido && (
         <>
-          <LinhaInfo icone={User} rotulo="Cliente" valor={pedido.cliente.nome} />
+          <div className="grelha-2" style={{ gap: 12 }}>
+            <LinhaInfo icone={User} rotulo="Cliente" valor={pedido.cliente.nome} />
+            <LinhaInfo icone={Package} rotulo="Tipo de pedido" valor={nomeTipo(pedido.tipo)} />
+          </div>
 
-          {/* Recolha e entrega lado a lado */}
-          <div className="grelha-2" style={{ marginTop: 16, gap: 12 }}>
-            <BlocoLocal
+          {/* Recolha e entrega: lado a lado se o pedido tiver as duas, senão só uma */}
+          <div className={temRecolha(pedido) && temEntrega(pedido) ? 'grelha-2' : ''} style={{ marginTop: 16, gap: 12 }}>
+            {temRecolha(pedido) && (
+              <BlocoLocal
               titulo="Recolha"
               data={pedido.dataRecolha}
               hora={pedido.horaRecolha}
               local={pedido.endereco}
               mapa={enderecoMapa(pedido.endereco, pedido.coordenadasRecolha)}
               mostrarMapa={mostrarMapaRecolha}
-            />
-            <BlocoLocal
+              />
+            )}
+            {temEntrega(pedido) && (
+              <BlocoLocal
               titulo="Entrega"
               data={pedido.dataEntrega}
               hora={pedido.horaEntrega}
               local={pedido.enderecoEntrega || pedido.endereco}
               mapa={enderecoMapa(pedido.enderecoEntrega || pedido.endereco, pedido.coordenadasEntrega)}
               mostrarMapa={mostrarMapaEntrega}
-            />
+              />
+            )}
           </div>
 
           {/* Histórico do pedido (só na aba Histórico): recolhido e entregue */}
@@ -108,8 +119,8 @@ export default function JanelaResumoPedido({
               <hr className="divisor" style={{ margin: '18px 0 12px' }} />
               <h3 className="titulo-cartao">Histórico do pedido</h3>
               <div className="grelha-2" style={{ marginTop: 12, gap: 12 }}>
-                <LinhaInfo icone={PackageCheck} rotulo="Recolhido" valor={pedido.historico?.recolhidoEm || 'Não recolhido'} />
-                <LinhaInfo icone={Truck} rotulo="Entregue" valor={pedido.historico?.entregueEm || 'Não entregue'} />
+                {temRecolha(pedido) && <LinhaInfo icone={PackageCheck} rotulo="Recolhido" valor={pedido.historico?.recolhidoEm || 'Não recolhido'} />}
+                {temEntrega(pedido) && <LinhaInfo icone={Truck} rotulo="Entregue" valor={pedido.historico?.entregueEm || 'Não entregue'} />}
               </div>
             </>
           )}
@@ -134,7 +145,7 @@ export default function JanelaResumoPedido({
           {/* Valores */}
           <div style={{ background: 'var(--fundo)', borderRadius: 10, padding: '12px 14px', marginTop: 14, fontSize: 12 }}>
             <div className="linha-entre texto-cinza"><span>Subtotal</span><strong className="texto-escuro">{formatarKz(pedido.subtotal)}</strong></div>
-            <div className="linha-entre texto-cinza" style={{ marginTop: 6 }}><span>Taxa de recolha e entrega</span><strong className="texto-escuro">{formatarKz(pedido.taxaRecolha)}</strong></div>
+            <div className="linha-entre texto-cinza" style={{ marginTop: 6 }}><span>Taxa de {nomeTipo(pedido.tipo).toLowerCase()}</span><strong className="texto-escuro">{formatarKz(pedido.taxaRecolha)}</strong></div>
             {pedido.desconto > 0 && (
               <div className="linha-entre texto-cinza" style={{ marginTop: 6 }}><span>Desconto (cupão {pedido.cupao})</span><strong className="texto-verde">- {formatarKz(pedido.desconto)}</strong></div>
             )}

@@ -58,7 +58,7 @@ export default function PaginaPrincipal() {
   const seccoes = [
     { titulo: 'Gestão de utilizadores', endereco: '/admin/clientes', icone: Users, imagem: imagemUtilizadores, posicao: '50% 85%' },
     { titulo: 'Gestão de lavandarias', endereco: '/admin/lavandarias', icone: Store, imagem: imagemLavandarias, posicao: '50% 50%' },
-    { titulo: 'Gestão de artigos', endereco: '/admin/artigos', icone: Shirt, imagem: imagemArtigos, posicao: '100% 120%' },
+    { titulo: 'Gestão de artigos', endereco: '/admin/artigos', icone: Shirt, imagem: imagemArtigos, posicao: '100% 12  0%' },
     { titulo: 'Perfil da conta', endereco: '/admin/perfil', icone: User, imagem: imagemPerfil, posicao: '50% 80%' },
   ];
 

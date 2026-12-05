@@ -11,6 +11,7 @@ import { CampoPalavraPasse } from './Formulario';
 import { AvisoFlutuante } from './Modais';
 import { destinoDaFuncao, iniciarSessao, validarEmail } from '../servicos/autenticacao';
 import MolduraAcesso from './MolduraAcesso';
+import { IconeApple, IconeGoogle } from './IconesSociais';
 import simboloSukula from '../assets/imagens/logo-sukula-simbolo.png';
 
 export default function PaginaLogin({ etiqueta, titulo, descricao, mostrarRedesSociais, textoRegisto, textoLigacaoRegisto }: { etiqueta?: any; titulo?: any; descricao?: any; mostrarRedesSociais?: any; textoRegisto?: any; textoLigacaoRegisto?: any }) {
@@ -131,9 +132,11 @@ export default function PaginaLogin({ etiqueta, titulo, descricao, mostrarRedesS
           {mostrarRedesSociais && (
             <>
               <div className="separador-ou">ou</div>
-              <button type="button" className="botao botao-secundario botao-largo">Continuar com Google</button>
+              <button type="button" className="botao botao-secundario botao-largo">
+                <IconeGoogle /> Continuar com Google
+              </button>
               <button type="button" className="botao botao-secundario botao-largo" style={{ marginTop: 4 }}>
-                Continuar com Apple
+                <IconeApple /> Continuar com Apple
               </button>
             </>
           )}

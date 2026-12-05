@@ -11,6 +11,10 @@ import type { ContextoLavandaria } from '../../componentes/LayoutLavandaria';
 import BarraSuperior from '../../componentes/BarraSuperior';
 import { obterHistoricoLavandaria } from '../../servicos/servicosLavandaria';
 import { dadosOuApi } from '../../servicos/api';
+import imagemPedidos from '../../assets/imagens-lavandaria/gestão de pedidos.jpg';
+import imagemServicos from '../../assets/imagens-lavandaria/gestão de servicos.jpg';
+import imagemUtilizadores from '../../assets/imagens-lavandaria/gestão de utilizadores.jpg';
+import imagemPerfil from '../../assets/imagens-lavandaria/perfil da conta.jpg';
 
 // ---------------------------------------------------------------------
 //  DADOS FICTÍCIOS desta página (só com VITE_USAR_DADOS_FICTICIOS=true).
@@ -47,12 +51,17 @@ export default function PaginaPrincipal() {
     return item ? item.valor : '—';
   }
 
-  // Atalhos para as secções principais
+  // Atalhos para as secções principais (imagem de fundo com degradê,
+  // o mesmo cartão da página principal do Administrador)
+  // AJUSTE MANUAL — "posicao" move a imagem dentro do cartão (horizontal vertical):
+  //   '50% 0%'   = mostra o topo da imagem
+  //   '50% 50%'  = centro
+  //   '50% 100%' = mostra o fundo da imagem
   const seccoes = [
-    { titulo: 'Gestão de pedidos', endereco: '/lavandaria/pedidos/novos', icone: Package, contador: lavandaria.pedidosNovos },
-    { titulo: 'Gestão de serviços', endereco: '/lavandaria/servicos', icone: WashingMachine },
-    { titulo: 'Gestão de utilizadores', endereco: '/lavandaria/utilizadores', icone: Users },
-    { titulo: 'Perfil da conta', endereco: '/lavandaria/perfil', icone: User },
+    { titulo: 'Gestão de pedidos', endereco: '/lavandaria/pedidos/novos', icone: Package, imagem: imagemPedidos, posicao: '50% 50%', contador: lavandaria.pedidosNovos },
+    { titulo: 'Gestão de serviços', endereco: '/lavandaria/servicos', icone: WashingMachine, imagem: imagemServicos, posicao: '50% 80%' },
+    { titulo: 'Gestão de utilizadores', endereco: '/lavandaria/utilizadores', icone: Users, imagem: imagemUtilizadores, posicao: '20% 50%' },
+    { titulo: 'Perfil da conta', endereco: '/lavandaria/perfil', icone: User, imagem: imagemPerfil, posicao: '70% 50%' },
   ];
 
   return (
@@ -78,16 +87,26 @@ export default function PaginaPrincipal() {
           <span className="texto-cinza texto-pequeno">{seccoes.length} secções</span>
         </div>
 
-        <div className="grelha-4" style={{ marginTop: -6 }}>
+        <div className="grelha-seccoes" style={{ marginTop: -6 }}>
           {seccoes.map((seccao) => (
-            <Link key={seccao.titulo} to={seccao.endereco} className="cartao" style={{ padding: 20, color: 'var(--azul)' }}>
+            <Link
+              key={seccao.titulo}
+              to={seccao.endereco}
+              className="cartao cartao-seccao"
+              style={{
+                '--imagem-seccao': 'url("' + seccao.imagem + '")',
+                '--posicao-seccao': seccao.posicao,
+              } as React.CSSProperties}
+            >
               <div className="linha-entre">
-                <seccao.icone size={22} />
+                <span className="icone-seccao"><seccao.icone size={20} /></span>
                 {seccao.contador > 0 && <span className="contador-menu">{seccao.contador}</span>}
               </div>
-              <h3 className="titulo-cartao" style={{ marginTop: 26 }}>{seccao.titulo}</h3>
-              <div className="linha" style={{ marginTop: 10, fontSize: 12, fontWeight: 700, justifyContent: 'flex-end', gap: 4 }}>
-                Abrir <ChevronRight size={14} />
+              <div>
+                <h3 className="titulo-cartao">{seccao.titulo}</h3>
+                <div className="linha abrir-seccao">
+                  Abrir <ChevronRight size={14} />
+                </div>
               </div>
             </Link>
           ))}

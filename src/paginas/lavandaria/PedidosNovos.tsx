@@ -1,45 +1,53 @@
 // =====================================================================
 //  Ecrã L - Gestão de pedidos > Pedidos novos
+//  Tabela: Nº pedido, Cliente, Tipo e os botões:
+//    - "Ver detalhes" -> abre a janela de resumo do pedido
+//    - "Encaminhar"   -> passa o pedido para "Em processamento"
 // =====================================================================
 
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { ClipboardCheck } from 'lucide-react';
 import BarraSuperior from '../../componentes/BarraSuperior';
 import { EstadoCarregamento } from '../../componentes/Basicos';
+import { AvisoFlutuante } from '../../componentes/Modais';
 import SeparadoresPedidos from './SeparadoresPedidos';
 import JanelaResumoPedido from './JanelaResumoPedido';
-import { listarPedidosNovos } from '../../servicos/servicosLavandaria';
+import { listarPedidosNovos, passarParaProcessamento } from '../../servicos/servicosLavandaria';
 import { contem } from '../../utilidades';
 import { dadosOuApi } from '../../servicos/api';
-
-// ---------------------------------------------------------------------
-//  DADOS FICTÍCIOS desta página (só com VITE_USAR_DADOS_FICTICIOS=true).
-//  Quando a API estiver pronta: apague este bloco e troque
-//  dadosOuApi(dadosFicticios, () => pedido()) por pedido().
-// ---------------------------------------------------------------------
-const pedidosFicticios = [
-  { id: 10491, numero: '#SK-10491', cliente: 'Ana Paula Ferreira', bairro: 'Talatona', servico: 'Lavagem + Calçados', pecas: 7, recolhaAgendada: 'Hoje, 15:00 – 16:00', valor: 19500, estado: 'Novo' },
-  { id: 10490, numero: '#SK-10490', cliente: 'Domingos Bento', bairro: 'Kilamba, Bloco Q', servico: 'Limpeza a seco', pecas: 3, recolhaAgendada: 'Hoje, 16:00 – 17:00', valor: 12000, estado: 'Novo' },
-  { id: 10488, numero: '#SK-10488', cliente: 'Luísa Neto', bairro: 'Maianga', servico: 'Lavagem e engomagem', pecas: 12, recolhaAgendada: 'Hoje, 17:30 – 18:30', valor: 15800, estado: 'Novo' },
-  { id: 10486, numero: '#SK-10486', cliente: 'Pedro Kapalo', bairro: 'Morro Bento', servico: 'Tapetes', pecas: 2, recolhaAgendada: 'Hoje, 14:00 – 15:00', valor: 24000, estado: 'Aguarda recolha' },
-  { id: 10484, numero: '#SK-10484', cliente: 'Sofia Cassule', bairro: 'Benfica', servico: 'Calçados', pecas: 2, recolhaAgendada: 'Hoje, 13:30 – 14:30', valor: 10000, estado: 'Aguarda recolha' },
-];
+import { nomeTipo } from './tiposPedido';
+// DADOS FICTÍCIOS (só com VITE_USAR_DADOS_FICTICIOS=true). Ver pedidoFicticio.ts
+import { moverPedidoFicticio, pedidosEmProcessamentoFicticios, pedidosNovosFicticios } from './pedidoFicticio';
 
 export default function PedidosNovos() {
-  const navegar = useNavigate();
   const [pedidos, setPedidos] = useState(null);
   const [erro, setErro] = useState('');
   const [pesquisa, setPesquisa] = useState('');
   const [pedidoAberto, setPedidoAberto] = useState(null); // pedido mostrado na janela de resumo
+  const [aviso, setAviso] = useState(null);
 
   useEffect(() => {
     dadosOuApi(
-      () => pedidosFicticios.filter((p) => contem(p.numero, pesquisa) || contem(p.cliente, pesquisa)),
+      () => pedidosNovosFicticios.filter((p) => contem(p.numero, pesquisa) || contem(p.cliente, pesquisa)),
       () => listarPedidosNovos(pesquisa)
     ).then(setPedidos).catch((falha) => setErro(falha.message));
   }, [pesquisa]);
 
-  const abrir = (pedido) => navegar('/lavandaria/pedidos/novos/' + pedido.id);
+  // Passa o pedido para a tabela "Em processamento"
+  async function encaminhar(pedido) {
+    try {
+      await dadosOuApi(
+        () => moverPedidoFicticio(pedido.id, pedidosNovosFicticios, pedidosEmProcessamentoFicticios, 'Em curso'),
+        () => passarParaProcessamento(pedido.id)
+      );
+      // Tira a linha da tabela sem voltar a carregar a lista
+      setPedidos((atual) => atual.filter((p) => p.id !== pedido.id));
+      setPedidoAberto(null);
+      setAviso({ titulo: 'Pedido encaminhado', texto: 'O pedido ' + pedido.numero + ' está agora em "Em processamento".' });
+    } catch (falha) {
+      setAviso({ titulo: 'Não foi possível encaminhar', texto: falha.message });
+    }
+  }
 
   return (
     <>
@@ -57,6 +65,7 @@ export default function PedidosNovos() {
                 <tr>
                   <th>ID do pedido</th>
                   <th>Nome do cliente</th>
+                  <th>Tipo</th>
                   <th />
                 </tr>
               </thead>
@@ -65,10 +74,16 @@ export default function PedidosNovos() {
                   <tr key={pedido.id} className={posicao === 0 ? 'destacada' : ''}>
                     <td className="forte">{pedido.numero}</td>
                     <td className="texto-escuro">{pedido.cliente}</td>
+                    <td className="texto-cinza">{nomeTipo(pedido.tipo)}</td>
                     <td className="acoes">
-                      <button type="button" className="botao botao-pequeno botao-primario" style={{ width: 110 }} onClick={() => setPedidoAberto(pedido)}>
-                        Encaminhar
-                      </button>
+                      <div className="linha" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                        <button type="button" className="botao botao-pequeno botao-contorno" onClick={() => setPedidoAberto(pedido)}>
+                          Ver detalhes
+                        </button>
+                        <button type="button" className="botao botao-pequeno botao-primario" style={{ width: 110 }} onClick={() => encaminhar(pedido)}>
+                          Encaminhar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -82,8 +97,17 @@ export default function PedidosNovos() {
       </div>
 
       {pedidoAberto && (
-        <JanelaResumoPedido idPedido={pedidoAberto.id} aoFechar={() => setPedidoAberto(null)} aoEncaminhar={abrir} mostrarMapaEntrega={false} />
+        <JanelaResumoPedido
+          idPedido={pedidoAberto.id}
+          subtitulo="Confira os dados antes de encaminhar"
+          textoEncaminhar="Encaminhar"
+          mostrarMapaEntrega={false}
+          aoFechar={() => setPedidoAberto(null)}
+          aoEncaminhar={encaminhar}
+        />
       )}
+
+      {aviso && <AvisoFlutuante icone={<ClipboardCheck size={20} />} titulo={aviso.titulo} texto={aviso.texto} aoFechar={() => setAviso(null)} />}
     </>
   );
 }

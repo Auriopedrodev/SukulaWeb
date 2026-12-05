@@ -1,7 +1,7 @@
 // =====================================================================
 //  Ecrã L3 - Gestão de pedidos > Histórico
-//  Mesma tabela de "Em processamento": Nº pedido, Cliente e o botão
-//  "Ver detalhes" (sem filtros de resultado nem de data).
+//  Tabela: Nº pedido, Cliente, Tipo e o botão "Ver detalhes".
+//  Os pedidos chegam aqui pelo botão "Concluir" de "Em processamento".
 //  "Ver detalhes" abre a janela de resumo do pedido com o histórico
 //  (recolhido e entregue).
 // =====================================================================
@@ -15,22 +15,9 @@ import { listarHistoricoPedidos } from '../../servicos/servicosLavandaria';
 import { contem } from '../../utilidades';
 import { dadosOuApi, paginar } from '../../servicos/api';
 import { LINHAS_POR_PAGINA } from '../../configuracao';
-
-// ---------------------------------------------------------------------
-//  DADOS FICTÍCIOS desta página (só com VITE_USAR_DADOS_FICTICIOS=true).
-//  Quando a API estiver pronta: apague este bloco e troque
-//  dadosOuApi(dadosFicticios, () => pedido()) por pedido().
-// ---------------------------------------------------------------------
-const pedidosFicticios = [
-  { id: 10479, numero: '#SK-10479', cliente: 'Carlos Domingos' },
-  { id: 10474, numero: '#SK-10474', cliente: 'Joaquim Lopes' },
-  { id: 10468, numero: '#SK-10468', cliente: 'Rui Manuel' },
-  { id: 10461, numero: '#SK-10461', cliente: 'Marta Cassoma' },
-  { id: 10457, numero: '#SK-10457', cliente: 'Beatriz Quintas' },
-  { id: 10452, numero: '#SK-10452', cliente: 'Nelson Afonso' },
-  { id: 10449, numero: '#SK-10449', cliente: 'Rosa Fernandes' },
-  { id: 10445, numero: '#SK-10445', cliente: 'Mário Gaspar' },
-];
+import { nomeTipo } from './tiposPedido';
+// DADOS FICTÍCIOS (só com VITE_USAR_DADOS_FICTICIOS=true). Ver pedidoFicticio.ts
+import { pedidosHistoricoFicticios as pedidosFicticios } from './pedidoFicticio';
 
 // Filtra pela pesquisa e divide em páginas como a API faz
 function historicoFicticio(pesquisa, pagina) {
@@ -71,6 +58,7 @@ export default function HistoricoPedidos() {
                   <tr>
                     <th>Nº pedido</th>
                     <th>Cliente</th>
+                    <th>Tipo</th>
                     <th />
                   </tr>
                 </thead>
@@ -79,6 +67,7 @@ export default function HistoricoPedidos() {
                     <tr key={pedido.id}>
                       <td className="forte">{pedido.numero}</td>
                       <td className="texto-escuro">{pedido.cliente}</td>
+                      <td className="texto-cinza">{nomeTipo(pedido.tipo)}</td>
                       <td className="acoes">
                         <button type="button" className="botao botao-pequeno botao-contorno" onClick={() => setPedidoAberto(pedido)}>
                           Ver detalhes
